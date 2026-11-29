@@ -2,8 +2,11 @@ const express = require("express");
 const fs = require("fs");
 const path = require("path");
 const os = require("os");
+const { execFile } = require("child_process");
+const { promisify } = require("util");
 
 const app = express();
+const execFileAsync = promisify(execFile);
 const PORT = process.env.PORT || 3000;
 const seedMeetingsFile = path.join(__dirname, "meetings.json");
 const meetingsFile = process.env.VERCEL
@@ -47,7 +50,7 @@ async function readMeetings() {
     return normalizeMeetings(meetings);
 }
 
-async function writeMeetings(meetings) {
+async function writeMeetings(meetings, action) {
     const normalized = normalizeMeetings(meetings);
     memoryMeetings = normalized;
 
@@ -55,11 +58,12 @@ async function writeMeetings(meetings) {
         if (!process.env.GITHUB_TOKEN) {
             throw new Error("GITHUB_TOKEN is required to save meetings on Vercel.");
         }
-        await writeGitHubJson("meetings.json", normalized, "Update meetings.json");
-        return;
+        await writeGitHubJson("meetings.json", normalized, `Schedule ${action}: meetings.json`);
+        return { ok: true };
     }
 
     fs.writeFileSync(seedMeetingsFile, JSON.stringify(normalized, null, 2));
+    return syncScheduleFile("meetings.json", action);
 }
 
 function validDate(value) {
@@ -117,18 +121,34 @@ async function readInterviews() {
     return memoryInterviews;
 }
 
-async function writeInterviews(interviews) {
+async function writeInterviews(interviews, action) {
     memoryInterviews = interviews;
 
     if (process.env.VERCEL) {
         if (!process.env.GITHUB_TOKEN) {
             throw new Error("GITHUB_TOKEN is required to save interviews on Vercel.");
         }
-        await writeGitHubJson("interview.json", interviews, "Update interview.json");
-        return;
+        await writeGitHubJson("interview.json", interviews, `Schedule ${action}: interview.json`);
+        return { ok: true };
     }
 
     fs.writeFileSync(seedInterviewFile, JSON.stringify(interviews, null, 2));
+    return syncScheduleFile("interview.json", action);
+}
+
+async function syncScheduleFile(fileName, action) {
+    const commitMessage = `Schedule ${action}: ${fileName}`;
+    const gitOptions = { cwd: __dirname, windowsHide: true, timeout: 120000, env: { ...process.env, GIT_TERMINAL_PROMPT: "0" } };
+    try {
+        await execFileAsync("git", ["add", "--", fileName], gitOptions);
+        await execFileAsync("git", ["commit", "--only", "-m", commitMessage, "--", fileName], gitOptions);
+        await execFileAsync("git", ["push"], gitOptions);
+        return { ok: true };
+    } catch (error) {
+        const details = (error.stderr || error.stdout || error.message || "Git sync failed.").trim();
+        console.error(`Saved ${fileName}, but Git sync failed: ${details}`);
+        return { ok: false, message: details.slice(0, 500) };
+    }
 }
 
 function validateInterview(interview) {
@@ -185,8 +205,8 @@ app.post("/api/meetings", async (req, res) => {
         const id = numericIds.length ? Math.max(...numericIds) + 1 : 1;
         const meeting = { id, ...req.body };
         meetings.push(meeting);
-        await writeMeetings(meetings);
-        res.status(201).json(meeting);
+        const gitSync = await writeMeetings(meetings, "create");
+        res.status(201).json({ item: meeting, gitSync });
     } catch (error) {
         sendWriteError(res, error, "Unable to create meeting.");
     }
@@ -200,8 +220,8 @@ app.put("/api/meetings/:id", async (req, res) => {
         const index = meetings.findIndex(item => String(item.id) === req.params.id);
         if (index === -1) return res.status(404).json({ error: "Meeting not found." });
         meetings[index] = { ...meetings[index], ...req.body, id: meetings[index].id };
-        await writeMeetings(meetings);
-        res.json(meetings[index]);
+        const gitSync = await writeMeetings(meetings, "edit");
+        res.json({ item: meetings[index], gitSync });
     } catch (error) {
         sendWriteError(res, error, "Unable to update meeting.");
     }
@@ -213,8 +233,8 @@ app.delete("/api/meetings/:id", async (req, res) => {
         const index = meetings.findIndex(item => String(item.id) === req.params.id);
         if (index === -1) return res.status(404).json({ error: "Meeting not found." });
         const deleted = meetings.splice(index, 1)[0];
-        await writeMeetings(meetings);
-        res.json(deleted);
+        const gitSync = await writeMeetings(meetings, "delete");
+        res.json({ item: deleted, gitSync });
     } catch (error) {
         sendWriteError(res, error, "Unable to delete meeting.");
     }
@@ -238,8 +258,8 @@ app.post("/api/interviews", async (req, res) => {
         const id = numericIds.length ? Math.max(...numericIds) + 1 : 1;
         const interview = { id, ...req.body };
         interviews.push(interview);
-        await writeInterviews(interviews);
-        res.status(201).json(interview);
+        const gitSync = await writeInterviews(interviews, "create");
+        res.status(201).json({ item: interview, gitSync });
     } catch (error) {
         sendWriteError(res, error, "Unable to create interview.");
     }
@@ -253,8 +273,8 @@ app.put("/api/interviews/:id", async (req, res) => {
         const index = interviews.findIndex(item => String(item.id) === req.params.id);
         if (index === -1) return res.status(404).json({ error: "Interview not found." });
         interviews[index] = { ...interviews[index], ...req.body, id: interviews[index].id };
-        await writeInterviews(interviews);
-        res.json(interviews[index]);
+        const gitSync = await writeInterviews(interviews, "edit");
+        res.json({ item: interviews[index], gitSync });
     } catch (error) {
         sendWriteError(res, error, "Unable to update interview.");
     }
@@ -266,8 +286,8 @@ app.delete("/api/interviews/:id", async (req, res) => {
         const index = interviews.findIndex(item => String(item.id) === req.params.id);
         if (index === -1) return res.status(404).json({ error: "Interview not found." });
         const deleted = interviews.splice(index, 1)[0];
-        await writeInterviews(interviews);
-        res.json(deleted);
+        const gitSync = await writeInterviews(interviews, "delete");
+        res.json({ item: deleted, gitSync });
     } catch (error) {
         sendWriteError(res, error, "Unable to delete interview.");
     }

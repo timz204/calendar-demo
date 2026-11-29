@@ -121,7 +121,7 @@
     "meeting_link": "https://us05web.zoom.us/j/84603861769?pwd=QNaTAsRP1HV7P8a0tExH2wVrEsJxkr.1",
     "meeting_password": "5gQk89",
     "end_time": null,
-    "status": null
+    "status": "failed"
   },
   {
     "id": 9,
@@ -334,7 +334,7 @@
     "github": "https://github.com/juandapradam12",
     "meeting_link": "https://us05web.zoom.us/j/87629417537?pwd=B7mO6b3GEwg2D1a4abKDUz46DBXZH8.1",
     "meeting_password": "6G9cQM",
-    "status": null
+    "status": "didnt-attend"
   },
   {
     "id": 24,
@@ -391,7 +391,7 @@
     "country": "Ottawa, Canada",
     "date": "2026-12-03",
     "time": "00:30",
-    "end_time": null,
+    "end_time": "01:00",
     "timezone": "Asia/Tokyo",
     "phone": null,
     "linkedin": "https://www.linkedin.com/in/kaberuka-freddy-853b08153/",
@@ -407,7 +407,7 @@
     "country": "Canada",
     "date": "2026-11-27",
     "time": "03:00",
-    "end_time": null,
+    "end_time": "03:30",
     "timezone": "Asia/Tokyo",
     "phone": null,
     "linkedin": "https://www.linkedin.com/in/aboaba-oladotun/",
@@ -446,7 +446,7 @@
     "github": "https://github.com/Olutomiwa-Taiwo",
     "meeting_link": "https://us05web.zoom.us/j/82503542278?pwd=bejvVD9MWLudcLPBVDRb0D5OPcO8XI.1",
     "meeting_password": "GBK4jg",
-    "status": null
+    "status": "didnt-attend"
   },
   {
     "id": 31,
@@ -478,7 +478,7 @@
     "github": "https://github.com/sharifisoroush",
     "meeting_link": "https://us05web.zoom.us/j/86136985541?pwd=djL8DJz4YePlpnHN2jpUhZGz3kjbf3.1",
     "meeting_password": "EQtbN8",
-    "status": null
+    "status": "didnt-attend"
   },
   {
     "id": 33,
@@ -540,6 +540,38 @@
     "phone": null,
     "linkedin": "https://www.linkedin.com/in/olusegun-oluyemi-1bb02720/",
     "github": "https://github.com/oolusegun79",
+    "meeting_link": null,
+    "meeting_password": null,
+    "status": null
+  },
+  {
+    "id": 37,
+    "name": "Hammed Ishola",
+    "email": "hammedishola506@gmail.com",
+    "country": "Birmingham, UK",
+    "date": null,
+    "time": null,
+    "end_time": null,
+    "timezone": null,
+    "phone": null,
+    "linkedin": "https://www.linkedin.com/in/hammed-ishola-4ba11528",
+    "github": "https://github.com/hammedishola506-sys",
+    "meeting_link": null,
+    "meeting_password": null,
+    "status": null
+  },
+  {
+    "id": 38,
+    "name": "Julio Avellaneda",
+    "email": "julito_gtu@hotmail.com",
+    "country": "Colombia",
+    "date": null,
+    "time": null,
+    "end_time": null,
+    "timezone": null,
+    "phone": null,
+    "linkedin": null,
+    "github": "https://github.com/julitogtu",
     "meeting_link": null,
     "meeting_password": null,
     "status": null

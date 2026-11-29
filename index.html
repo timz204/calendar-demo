@@ -83,8 +83,8 @@ body {
 }
 
 .user-status.unscheduled {
-    background: #f1f3f4;
-    color: #5f6368;
+    background: #3c4043;
+    color: #fff;
 }
 
 header {
@@ -136,7 +136,7 @@ header button:hover, button:hover {
     display: flex;
     align-items: center;
     gap: 10px;
-    margin-bottom: 20px;
+    margin-bottom: 8px;
     flex-wrap: wrap;
 }
 
@@ -162,6 +162,40 @@ header button:hover, button:hover {
     background: white;
     width: 100%;
     overflow: hidden;
+}
+
+/* Flexible calendar toolbar and timed week/day grid */
+header { flex-wrap: wrap; height: auto; min-height: 70px; padding: 10px 20px; }
+.month-title { flex: 1; min-width: 150px; }
+.timezone-indicator { white-space: nowrap; padding: 7px 10px; border: 1px solid #dadce0; border-radius: 999px; background: #f8fafd; color: #5f6368; font-size: 12px; }
+.additional-timezone { width: auto; max-width: 200px; padding: 8px 10px; font-size: 12px; }
+.view-switch { display: inline-flex; border: 1px solid #dadce0; border-radius: 8px; overflow: hidden; }
+.view-switch button { border: 0; border-radius: 0; padding: 9px 13px; }
+.view-switch button.active { background: #e8f0fe; color: #174ea6; font-weight: 600; }
+.calendar.month-view { display: grid !important; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.calendar.time-view { display: grid !important; grid-template-columns: var(--axis-width, 58px) repeat(var(--day-count), minmax(125px, 1fr)); overflow: auto; max-height: calc(100vh - 210px); position: relative; }
+.time-corner, .time-day-header { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid #dadce0; min-height: 54px; }
+.time-corner { left: 0; z-index: 7; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 4px; color: #5f6368; font-size: 10px; white-space: nowrap; }
+.time-day-header { text-align: center; padding: 8px 4px; border-right: 1px solid #dadce0; color: #5f6368; font-size: 12px; }
+.time-day-header strong { display: flex; align-items: center; justify-content: center; width: 27px; height: 27px; margin: 3px auto 0; border-radius: 50%; color: #202124; font-size: 14px; }
+.time-day-header.today strong { color: white; background: #1a73e8; }
+.time-day-header.selected:not(.today) strong { color: #174ea6; background: #e8f0fe; }
+.time-axis { position: sticky; left: 0; z-index: 3; background: #fff; height: 1440px; border-right: 1px solid #dadce0; }
+.time-label { height: 60px; position: relative; top: -8px; padding-right: 7px; text-align: right; color: #70757a; font-size: 11px; }
+.time-axis.with-secondary .time-label { display: flex; align-items: flex-start; justify-content: space-around; gap: 2px; padding: 0 3px; text-align: center; font-size: 10px; }
+.time-axis.with-secondary .time-label span { flex: 1; white-space: nowrap; }
+.time-day { height: 1440px; position: relative; border-right: 1px solid #dadce0; background: repeating-linear-gradient(to bottom, transparent 0, transparent 59px, #e8eaed 59px, #e8eaed 60px); }
+.time-event { position: absolute; left: 4px; right: 4px; z-index: 2; min-height: 22px; overflow: hidden; padding: 2px 5px; margin: 0; font-size: 10px; line-height: 12px; }
+.time-event { display: flex; align-items: center; gap: 5px; }
+.time-event .event-time { flex: 0 0 auto; line-height: 12px; white-space: nowrap; }
+.time-event .event-name { min-width: 0; line-height: 12px; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; margin-top: 0; }
+.live-time-line { position: absolute; left: -1px; right: 0; z-index: 4; border-top: 2px solid #ea4335; pointer-events: none; }
+.live-time-line::before { content: ""; position: absolute; width: 8px; height: 8px; border-radius: 50%; background: #ea4335; left: -3px; top: -5px; }
+@media(max-width: 700px) {
+  header { gap: 8px; }
+  header .month-title { order: 2; flex-basis: 100%; font-size: 18px; }
+  .app-layout > .container { padding: 12px; }
+  .calendar.time-view { max-height: calc(100vh - 270px); }
 }
 
 .weekday {
@@ -191,6 +225,7 @@ header button:hover, button:hover {
 .day.today {
     background: #f0f6ff;
 }
+.day.selected { box-shadow: inset 0 0 0 2px #1a73e8; }
 
 .day-number {
     font-size: 13px;
@@ -315,7 +350,7 @@ textarea {
     position: fixed;
     inset: 0;
     background: rgba(0,0,0,.4);
-    z-index: 10;
+    z-index: 80;
     justify-content: center;
     align-items: center;
     padding: 15px;
@@ -344,6 +379,26 @@ textarea {
     color: #1a73e8;
 }
 
+.event-context-menu {
+    position: fixed;
+    z-index: 100;
+    width: 190px;
+    padding: 5px;
+    background: #fff;
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(60,64,67,.25);
+}
+.event-context-menu button {
+    display: block;
+    width: 100%;
+    padding: 9px 12px;
+    border: 0;
+    text-align: left;
+    background: transparent;
+}
+.event-context-menu button:hover { background: #f1f3f4; }
+
 .close {
     float: right;
     border: none;
@@ -355,12 +410,13 @@ textarea {
     display: none;
     position: fixed;
     inset: 0;
-    z-index: 20;
+    z-index: 90;
     background: rgba(32, 33, 36, .45);
     align-items: center;
     justify-content: center;
     padding: 15px;
 }
+#statisticsModal { z-index: 50; }
 
 .schedule-modal-content {
     width: 100%;
@@ -381,6 +437,74 @@ textarea {
 .schedule-modal-header h3 {
     margin: 0;
 }
+
+.statistics-content { width: min(1120px, calc(100vw - 32px)); max-width: 1120px; max-height: calc(100vh - 32px); }
+.statistics-category-select { width: auto; min-width: 170px; }
+.statistics-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }
+.statistics-card { padding: 14px; border: 1px solid #e4e7eb; border-radius: 9px; background: #f8fafd; }
+.statistics-card strong { display: block; margin-top: 6px; font-size: 24px; }
+.statistics-chart { display: grid; gap: 12px; margin-top: 14px; }
+.statistics-row { display: grid; grid-template-columns: 125px minmax(80px, 1fr) 38px; align-items: center; gap: 10px; font-size: 13px; }
+.statistics-track { height: 14px; overflow: hidden; background: #f1f3f4; border-radius: 999px; }
+.statistics-bar { height: 100%; min-width: 0; border-radius: inherit; }
+.statistics-bar.success { background: #188038; }
+.statistics-bar.failed { background: #d93025; }
+.statistics-bar.didnt-attend { background: #80868b; }
+.statistics-bar.not-set { background: #1a73e8; }
+.statistics-bar.unscheduled { background: #3c4043; }
+.statistics-count { text-align: right; font-weight: 600; }
+.statistics-section { margin-top: 18px; padding-top: 4px; }
+.statistics-period-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 22px; align-items: start; }
+.statistics-section h4 { margin: 0 0 14px; }
+.statistics-month-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.statistics-month-heading select { width: auto; min-width: 150px; }
+.statistics-period-picker { position: relative; z-index: 6; }
+.statistics-period-trigger { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-width: 160px; padding: 9px 12px; border: 1px solid #dadce0; border-radius: 8px; background: #fff; color: #202124; cursor: pointer; }
+.statistics-period-trigger::after { content: "▾"; color: #5f6368; font-size: 11px; }
+.statistics-period-trigger:hover, .statistics-period-trigger[aria-expanded="true"] { background: #f8fafd; border-color: #aeb4bc; }
+.statistics-month-menu { position: absolute; top: calc(100% + 6px); right: 0; width: 270px; padding: 12px; border: 1px solid #dadce0; border-radius: 10px; background: #fff; box-shadow: 0 6px 24px rgba(60,64,67,.25); }
+.statistics-month-menu[hidden] { display: none; }
+.statistics-month-menu-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.statistics-month-menu-header button { min-width: 34px; padding: 5px 9px; }
+.statistics-month-menu-header strong { font-size: 14px; }
+.statistics-month-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.statistics-month-options button { padding: 8px 5px; border: 0; background: transparent; }
+.statistics-month-options button:hover { background: #f1f3f4; }
+.statistics-month-options button.selected { background: #e8f0fe; color: #174ea6; font-weight: 600; }
+.statistics-daily-chart { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: stretch; gap: 2px; height: 115px; overflow: hidden; padding: 4px 2px 0; border-bottom: 1px solid #dadce0; }
+.statistics-monthly-activity-chart { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: stretch; gap: 4px; height: 115px; overflow: hidden; padding: 4px 2px 0; border-bottom: 1px solid #dadce0; }
+.contribution-scroll { overflow-x: auto; padding: 8px 2px 12px; border-bottom: 1px solid #dadce0; }
+.contribution-grid { display: grid; grid-template-rows: 18px repeat(7, auto); grid-auto-flow: column; column-gap: 3px; row-gap: 3px; width: 100%; min-width: 690px; }
+.contribution-month { grid-row: 1; font-size: 10px; color: #5f6368; white-space: nowrap; }
+.contribution-weekday { grid-column: 1; align-self: center; font-size: 9px; color: #5f6368; }
+.contribution-cell { width: 100%; aspect-ratio: 1; padding: 0; border: 1px solid rgba(27,31,35,.08); border-radius: 3px; background: #ebedf0; cursor: pointer; }
+.contribution-cell.level-1 { background: #9be9a8; }
+.contribution-cell.level-2 { background: #40c463; }
+.contribution-cell.level-3 { background: #30a14e; }
+.contribution-cell.level-4 { background: #216e39; }
+.contribution-cell.outside-year { visibility: hidden; }
+.contribution-cell:focus-visible { outline: 2px solid #1a73e8; outline-offset: 1px; }
+.contribution-legend { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 8px; color: #5f6368; font-size: 10px; }
+.contribution-legend .contribution-cell { display: inline-block; flex: 0 0 12px; width: 12px; height: 12px; cursor: default; }
+.statistics-day-column { display: grid; grid-template-rows: 16px minmax(0, 1fr) 18px; min-width: 0; text-align: center; font-size: 10px; color: #5f6368; }
+.statistics-day-count { font-size: 9px; }
+.statistics-day-track { display: flex; align-items: end; height: 100%; background: linear-gradient(to top, #f1f3f4 1px, transparent 1px); }
+.statistics-day-bar { width: 100%; min-height: 0; border-radius: 3px 3px 0 0; background: #1a73e8; }
+.statistics-row, .statistics-day-column { cursor: pointer; }
+.statistics-row:focus-visible, .statistics-day-column:focus-visible { outline: 2px solid #1a73e8; outline-offset: 2px; }
+@media(max-width: 760px) { .statistics-period-grid { grid-template-columns: 1fr; gap: 0; } }
+.statistics-people-modal { display: none; position: fixed; inset: 0; z-index: 70; align-items: center; justify-content: center; padding: 16px; background: rgba(32,33,36,.35); }
+.statistics-people-dialog { display: flex; flex-direction: column; width: 100%; max-width: 600px; max-height: 75vh; overflow: hidden; margin: 0; background: #fff; }
+.statistics-people-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.statistics-people-heading h4 { margin: 0; }
+.statistics-people-list { display: grid; gap: 8px; max-height: 55vh; overflow: auto; margin-top: 12px; }
+.statistics-person { display: flex; justify-content: space-between; gap: 12px; padding: 9px 11px; border: 1px solid #e4e7eb; border-radius: 7px; font-size: 12px; cursor: pointer; }
+.statistics-person:hover { background: #f8fafd; }
+.statistics-person:focus-visible { outline: 2px solid #1a73e8; outline-offset: 2px; }
+.statistics-person-name { font-weight: 600; }
+.statistics-person-meta { color: #5f6368; text-align: right; }
+@media(max-width: 520px) { .statistics-person { flex-direction: column; gap: 4px; } .statistics-person-meta { text-align: left; overflow-wrap: anywhere; } }
+@media(max-width: 520px) { .statistics-summary { grid-template-columns: 1fr; gap: 8px; } .statistics-row { grid-template-columns: 95px minmax(50px, 1fr) 28px; gap: 7px; } }
 
 .mini-calendar-panel {
     border-bottom: 1px solid #e4e7eb;
@@ -429,7 +553,10 @@ textarea {
 }
 
 button.mini-day {
-    width: 100%;
+    width: 28px;
+    min-width: 28px;
+    height: 28px;
+    justify-self: center;
     padding: 0;
     border: 1px solid transparent;
     border-radius: 50%;
@@ -444,14 +571,16 @@ button.mini-day.free:hover {
 button.mini-day.booked {
     background: #f1f3f4;
     color: #9aa0a6;
-    cursor: not-allowed;
+    cursor: pointer;
 }
+button.mini-day.booked:hover { background: #e8f0fe; border-color: #4285f4; }
 
 button.mini-day.today {
     border-color: #1a73e8;
     color: #1a73e8;
     font-weight: bold;
 }
+button.mini-day.selected:not(.today) { border-color: #1a73e8; background: #e8f0fe; color: #174ea6; font-weight: 600; }
 
 button.mini-day.other-month {
     color: #bdc1c6;
@@ -504,7 +633,7 @@ header {
 /* Final visibility fixes */
 .app-layout {
     display: grid !important;
-    grid-template-columns: 300px minmax(600px, 1fr) !important;
+    grid-template-columns: minmax(230px, 300px) minmax(0, 1fr) !important;
     align-items: start;
     width: 100%;
 }
@@ -512,8 +641,8 @@ header {
 .user-sidebar {
     display: block !important;
     visibility: visible !important;
-    width: 300px !important;
-    min-width: 300px !important;
+    width: auto !important;
+    min-width: 0 !important;
     height: calc(100vh - 70px) !important;
     max-height: none !important;
     overflow-y: auto !important;
@@ -522,7 +651,7 @@ header {
 .app-layout > .container {
     display: block !important;
     width: 100% !important;
-    min-width: 600px;
+    min-width: 0;
 }
 
 .calendar {
@@ -537,8 +666,7 @@ header {
 
 @media(max-width: 900px) {
     .app-layout {
-        grid-template-columns: 220px minmax(600px, 1fr) !important;
-        overflow-x: auto;
+        grid-template-columns: 220px minmax(0, 1fr) !important;
     }
 
     .user-sidebar {
@@ -567,7 +695,7 @@ header {
 .tabs {
     display: flex;
     gap: 6px;
-    margin: 0 0 16px;
+    margin: 0;
 }
 
 .tab-button {
@@ -626,10 +754,28 @@ header {
 
 <header>
     <div class="logo">▦ Calendar</div>
-    <button onclick="goToday()">Today</button>
-    <button onclick="changeMonth(-1)">‹</button>
-    <button onclick="changeMonth(1)">›</button>
+    <button aria-label="Previous period" onclick="navigateCalendar(-1)">‹</button>
+    <button aria-label="Next period" onclick="navigateCalendar(1)">›</button>
     <div class="month-title" id="monthTitle"></div>
+    <div class="timezone-indicator" aria-label="Active calendar timezone: JST, Asia/Tokyo" title="Calendar timezone: Asia/Tokyo">JST · UTC+09:00</div>
+    <select class="additional-timezone" id="additionalTimezone" aria-label="Additional timezone" title="Choose a second timezone" onchange="setAdditionalTimezone(this.value)">
+        <option value="">No additional timezone</option>
+        <option value="America/New_York">New York (ET)</option>
+        <option value="America/Chicago">Chicago (CT)</option>
+        <option value="America/Denver">Denver (MT)</option>
+        <option value="America/Los_Angeles">Los Angeles (PT)</option>
+        <option value="America/Toronto">Toronto (ET)</option>
+        <option value="Europe/London">London (GMT/BST)</option>
+        <option value="Europe/Berlin">Berlin (CET/CEST)</option>
+        <option value="Asia/Kolkata">India (IST)</option>
+        <option value="Australia/Sydney">Sydney (AET)</option>
+        <option value="UTC">UTC</option>
+    </select>
+    <div class="view-switch" role="group" aria-label="Calendar view">
+        <button type="button" data-view="month" onclick="setCalendarView('month')">Month</button>
+        <button type="button" data-view="week" onclick="setCalendarView('week')">Week</button>
+        <button type="button" data-view="day" onclick="setCalendarView('day')">Day</button>
+    </div>
 </header>
 
 <div class="app-layout">
@@ -651,15 +797,13 @@ header {
     <div class="container">
 
         <div class="toolbar">
-            <button onclick="goToday()">Today</button>
+            <div class="tabs" role="tablist" aria-label="Schedule type">
+                <button type="button" class="tab-button active" id="jobInterviewTab" onclick="switchTab('interview')">Job Interview</button>
+                <button type="button" class="tab-button" id="developerMeetingTab" onclick="switchTab('developer')">Developer Meeting</button>
+            </div>
             <div class="spacer"></div>
-            <button onclick="exportJSON()">Export JSON</button>
+            <button type="button" onclick="showStatistics()">Statistics</button>
             <button class="primary" onclick="openScheduleForm()">New Schedule</button>
-        </div>
-
-        <div class="tabs" role="tablist" aria-label="Schedule type">
-            <button type="button" class="tab-button active" id="jobInterviewTab" onclick="switchTab('interview')">Job Interview</button>
-            <button type="button" class="tab-button" id="developerMeetingTab" onclick="switchTab('developer')">Developer Meeting</button>
         </div>
 
         <div class="calendar" id="calendar"></div>
@@ -682,6 +826,63 @@ header {
     </div>
 </div>
 
+<div class="schedule-modal" id="statisticsModal" role="dialog" aria-modal="true" aria-labelledby="statisticsTitle" onclick="closeStatisticsModal(event)">
+    <div class="panel schedule-modal-content statistics-content">
+        <div class="schedule-modal-header">
+            <h3 id="statisticsTitle">Schedule Statistics</h3>
+            <select class="statistics-category-select" id="statisticsCategorySelect" aria-label="Statistics category" onchange="showStatistics(this.value)">
+                <option value="interview">Job Interview</option>
+                <option value="developer">Developer Meeting</option>
+            </select>
+            <button class="close" type="button" aria-label="Close statistics" onclick="closeStatisticsModal(event, true)">×</button>
+        </div>
+        <div class="statistics-summary" id="statisticsSummary"></div>
+        <h4>Status distribution</h4>
+        <div class="statistics-chart" id="statisticsChart"></div>
+        <section class="statistics-section">
+            <div class="statistics-month-heading">
+                <h4>Yearly activity</h4>
+                <div class="statistics-period-picker">
+                    <button type="button" id="statisticsPeriodButton" class="statistics-period-trigger" aria-haspopup="dialog" aria-expanded="false" aria-controls="statisticsMonthMenu" onclick="toggleStatisticsPeriodPicker()"></button>
+                    <div id="statisticsMonthMenu" class="statistics-month-menu" role="dialog" aria-label="Choose statistics month" hidden>
+                        <div class="statistics-month-menu-header">
+                            <button type="button" aria-label="Previous year" onclick="shiftStatisticsPickerYear(-1)">‹</button>
+                            <strong id="statisticsPickerYear"></strong>
+                            <button type="button" aria-label="Next year" onclick="shiftStatisticsPickerYear(1)">›</button>
+                        </div>
+                        <div class="statistics-month-options" id="statisticsMonthOptions"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="contribution-scroll"><div class="contribution-grid" id="statisticsMonthlyChart" aria-label="Scheduled meetings by day"></div></div>
+            <div class="contribution-legend" aria-label="Fewer to more meetings">Fewer <span class="contribution-cell"></span><span class="contribution-cell level-1"></span><span class="contribution-cell level-2"></span><span class="contribution-cell level-3"></span><span class="contribution-cell level-4"></span> More</div>
+        </section>
+        <div class="statistics-period-grid">
+            <section class="statistics-section">
+                <h4>Monthly activity</h4>
+                <div class="statistics-monthly-activity-chart" id="statisticsMonthlyActivityChart"></div>
+            </section>
+            <section class="statistics-section">
+                <h4>Daily activity</h4>
+                <div class="statistics-daily-chart" id="statisticsDailyChart"></div>
+            </section>
+        </div>
+        <div class="form-actions">
+            <button type="button" onclick="exportJSON(statisticsCategory)">Export JSON</button>
+        </div>
+    </div>
+</div>
+
+<div class="statistics-people-modal" id="statisticsPeopleModal" role="dialog" aria-modal="true" aria-labelledby="statisticsPeopleTitle" onclick="closeStatisticsUsers(event)">
+    <div class="panel statistics-people-dialog">
+        <div class="statistics-people-heading">
+            <h4 id="statisticsPeopleTitle">Contacts</h4>
+            <button class="close" type="button" aria-label="Close contact list" onclick="hideStatisticsUsers()">×</button>
+        </div>
+        <div class="statistics-people-list" id="statisticsPeopleList"></div>
+    </div>
+</div>
+
 <div class="schedule-modal" id="interviewModal" onclick="closeInterviewModal(event)">
     <div class="panel schedule-modal-content">
         <div class="schedule-modal-header">
@@ -699,7 +900,6 @@ header {
             <label><span>End Time</span><input id="interviewEndTime" type="time"></label>
             <label><span>Timezone</span>
                 <select id="interviewTimezone">
-                    <option value="">Select timezone</option>
                     <option value="America/New_York">EST / America/New_York</option>
                     <option value="America/Chicago">CST / America/Chicago</option>
                     <option value="America/Denver">MST / America/Denver</option>
@@ -707,7 +907,7 @@ header {
                     <option value="America/Toronto">Toronto / America/Toronto</option>
                     <option value="Europe/London">GMT / Europe/London</option>
                     <option value="Europe/Berlin">Central Europe / Europe/Berlin</option>
-                    <option value="Asia/Tokyo">JST / Asia/Tokyo</option>
+                    <option value="Asia/Tokyo" selected>JST / Asia/Tokyo</option>
                     <option value="Asia/Kolkata">India / Asia/Kolkata</option>
                     <option value="Australia/Sydney">Sydney / Australia/Sydney</option>
                     <option value="UTC">UTC</option>
@@ -750,7 +950,6 @@ header {
             <label><span>End Time</span><input id="meetingEndTime" type="time"></label>
             <label><span>Timezone</span>
                 <select id="meetingTimezone">
-                    <option value="">Select timezone</option>
                     <option value="America/New_York">EST / America/New_York</option>
                     <option value="America/Chicago">CST / America/Chicago</option>
                     <option value="America/Denver">MST / America/Denver</option>
@@ -758,7 +957,7 @@ header {
                     <option value="America/Toronto">Toronto / America/Toronto</option>
                     <option value="Europe/London">GMT / Europe/London</option>
                     <option value="Europe/Berlin">Central Europe / Europe/Berlin</option>
-                    <option value="Asia/Tokyo">JST / Asia/Tokyo</option>
+                    <option value="Asia/Tokyo" selected>JST / Asia/Tokyo</option>
                     <option value="Asia/Kolkata">India / Asia/Kolkata</option>
                     <option value="Australia/Sydney">Sydney / Australia/Sydney</option>
                     <option value="UTC">UTC</option>
@@ -960,12 +1159,20 @@ let contacts = [
     }
 ];
 
-let currentDate = new Date(2026, 10, 1);
-let miniCalendarDate = new Date(2026, 10, 1);
+let currentDate = new Date(`${getCalendarNow().dateKey}T00:00:00`);
+let miniCalendarDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+let selectedDateKey = getCalendarNow().dateKey;
+let statisticsDailyEvents = [];
+let statisticsPickerYear = Number(getCalendarNow().dateKey.slice(0, 4));
+const primaryTimezone = "Asia/Tokyo";
+const systemTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "America/New_York";
+let secondaryTimezone = systemTimezone === primaryTimezone ? "America/New_York" : systemTimezone;
+let calendarView = "month";
 
 let developerMeetings = [];
 let jobInterviews = [];
 let activeTab = "interview";
+let statisticsCategory = activeTab;
 
 let editingTimezoneOrigin = null;
 let editingTimezoneConverted = false;
@@ -1081,119 +1288,310 @@ function renderUserList() {
 
 function renderCalendar() {
     const calendar = document.getElementById("calendar");
-
     calendar.innerHTML = "";
-
-    const year = currentDate.getFullYear();
-    const month = currentDate.getMonth();
-
-    document.getElementById("monthTitle").textContent =
-        currentDate.toLocaleDateString("en-US", {
-            month: "long",
-            year: "numeric"
-        });
-
-    const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-
-    weekdays.forEach(day => {
-        const element = document.createElement("div");
-        element.className = "weekday";
-        element.textContent = day;
-        calendar.appendChild(element);
-    });
-
-    const firstDay = new Date(year, month, 1).getDay();
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-    const previousMonthDays = new Date(year, month, 0).getDate();
-
-    const today = new Date();
-
-    for (let i = 0; i < 42; i++) {
-        let dayNumber;
-        let cellDate;
-        let otherMonth = false;
-
-        if (i < firstDay) {
-            dayNumber = previousMonthDays - firstDay + i + 1;
-            cellDate = new Date(year, month - 1, dayNumber);
-            otherMonth = true;
-        } else if (i >= firstDay + daysInMonth) {
-            dayNumber = i - firstDay - daysInMonth + 1;
-            cellDate = new Date(year, month + 1, dayNumber);
-            otherMonth = true;
-        } else {
-            dayNumber = i - firstDay + 1;
-            cellDate = new Date(year, month, dayNumber);
-        }
-
-        const dateKey =
-            `${cellDate.getFullYear()}-${String(cellDate.getMonth()+1).padStart(2,"0")}-${String(cellDate.getDate()).padStart(2,"0")}`;
-
-        const cell = document.createElement("div");
-        cell.className = "day";
-
-        if (otherMonth) cell.classList.add("other-month");
-
-        if (
-            cellDate.getFullYear() === today.getFullYear() &&
-            cellDate.getMonth() === today.getMonth() &&
-            cellDate.getDate() === today.getDate()
-        ) {
-            cell.classList.add("today");
-        }
-
-        const number = document.createElement("div");
-        number.className = "day-number";
-        number.textContent = dayNumber;
-        cell.appendChild(number);
-
-        const dayEvents = getScheduledEvents()
-            .filter(event => (event.displayDate || event.date) === dateKey)
-            .sort((a, b) => (a.displayTime || a.time).localeCompare(b.displayTime || b.time));
-
-        dayEvents.forEach(event => {
-            const eventElement = document.createElement("div");
-            eventElement.className = "event";
-
-            const scheduleStatus = getScheduleStatus(event);
-            if (scheduleStatus) {
-                eventElement.classList.add(`event-status-${scheduleStatus}`);
-                eventElement.title = getStatusLabel(scheduleStatus);
-            }
-
-            const time = document.createElement("div");
-            time.className = "event-time";
-            time.textContent = formatTimeRange(event.displayTime || event.time, event.displayEndTime || event.end_time);
-
-            const name = document.createElement("div");
-            name.className = "event-name";
-            name.textContent = event.name || "Unnamed event";
-
-            eventElement.append(time, name);
-
-            eventElement.onclick = () => showDetails(event);
-
-            cell.appendChild(eventElement);
-        });
-
-        calendar.appendChild(cell);
-    }
+    document.querySelectorAll(".view-switch button").forEach(button => button.classList.toggle("active", button.dataset.view === calendarView));
+    if (calendarView === "month") renderMonthCalendar(calendar);
+    else renderTimeCalendar(calendar, calendarView === "week" ? 7 : 1);
 
     renderSummary();
     renderUserList();
     renderMiniCalendar();
 }
 
-function changeMonth(amount) {
-    currentDate.setMonth(currentDate.getMonth() + amount);
+function renderMonthCalendar(calendar) {
+    calendar.className = "calendar month-view";
+    const year = currentDate.getFullYear(), month = currentDate.getMonth();
+    document.getElementById("monthTitle").textContent = currentDate.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+    ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].forEach(day => {
+        const element = document.createElement("div"); element.className = "weekday"; element.textContent = day; calendar.appendChild(element);
+    });
+    const firstDay = new Date(year, month, 1).getDay(), daysInMonth = new Date(year, month + 1, 0).getDate();
+    const previousMonthDays = new Date(year, month, 0).getDate(), todayKey = getCalendarNow().dateKey;
+    for (let i = 0; i < 42; i++) {
+        const cellDate = i < firstDay ? new Date(year, month - 1, previousMonthDays - firstDay + i + 1) :
+            i >= firstDay + daysInMonth ? new Date(year, month + 1, i - firstDay - daysInMonth + 1) : new Date(year, month, i - firstDay + 1);
+        const dateKey = getDateKey(cellDate), cell = document.createElement("div");
+        cell.className = "day";
+        cell.dataset.date = dateKey;
+        cell.oncontextmenu = mouseEvent => {
+            mouseEvent.preventDefault();
+            showEventContextMenu(mouseEvent, null, dateKey, "");
+        };
+        if (cellDate.getMonth() !== month) cell.classList.add("other-month");
+        if (dateKey === todayKey) cell.classList.add("today");
+        if (dateKey === selectedDateKey) cell.classList.add("selected");
+        const number = document.createElement("div"); number.className = "day-number"; number.textContent = cellDate.getDate(); cell.appendChild(number);
+        getEventsForDate(dateKey).forEach(event => cell.appendChild(createCalendarEvent(event)));
+        calendar.appendChild(cell);
+    }
+}
+
+function getEventsForDate(dateKey) {
+    return getScheduledEvents().filter(event => (event.displayDate || event.date) === dateKey)
+        .sort((a, b) => (a.displayTime || a.time).localeCompare(b.displayTime || b.time));
+}
+
+function getCalendarNow() {
+    const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
+        timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+    }).formatToParts(new Date()).map(part => [part.type, part.value]));
+    return { dateKey: `${parts.year}-${parts.month}-${parts.day}`, minutes: Number(parts.hour) * 60 + Number(parts.minute) };
+}
+
+function setupAdditionalTimezone() {
+    const select = document.getElementById("additionalTimezone");
+    if (![...select.options].some(option => option.value === secondaryTimezone)) {
+        const option = document.createElement("option");
+        option.value = secondaryTimezone;
+        option.textContent = `${secondaryTimezone} (system)`;
+        select.appendChild(option);
+    }
+    select.value = secondaryTimezone;
+}
+
+function setAdditionalTimezone(timezone) {
+    secondaryTimezone = timezone;
+    renderCalendar();
+}
+
+function getTimezoneAbbreviation(timezone, calendarDate) {
+    if (!timezone) return "";
+    const instant = new Date(Date.UTC(calendarDate.getFullYear(), calendarDate.getMonth(), calendarDate.getDate(), 12) - 9 * 60 * 60 * 1000);
+    const part = new Intl.DateTimeFormat("en-US", {timeZone: timezone, timeZoneName: "short"})
+        .formatToParts(instant).find(item => item.type === "timeZoneName");
+    return part?.value || timezone;
+}
+
+function formatTimeInTimezone(calendarDate, hour, timezone) {
+    const instant = new Date(Date.UTC(calendarDate.getFullYear(), calendarDate.getMonth(), calendarDate.getDate(), hour) - 9 * 60 * 60 * 1000);
+    const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
+        timeZone: timezone, hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+    }).formatToParts(instant).map(part => [part.type, part.value]));
+    return formatTime(`${parts.hour}:${parts.minute}`).replace(":00", "");
+}
+
+function createCalendarEvent(event, singleLine = false) {
+    const element = document.createElement("div"); element.className = "event";
+    const status = getScheduleStatus(event);
+    if (status) { element.classList.add(`event-status-${status}`); element.title = getStatusLabel(status); }
+    const time = document.createElement("div"); time.className = "event-time";
+    time.textContent = singleLine ? formatTime(event.displayTime || event.time) : formatTimeRange(event.displayTime || event.time, getEffectiveEndTime(event));
+    if (singleLine) time.hidden = true;
+    const name = document.createElement("div");
+    name.className = "event-name";
+    name.textContent = singleLine
+        ? `${event.name || "Unnamed event"} · ${formatTime(event.displayTime || event.time)}`
+        : event.name || "Unnamed event";
+    element.title = `${formatTimeRange(event.displayTime || event.time, getEffectiveEndTime(event))} · ${event.name || "Unnamed event"}${status ? ` · ${getStatusLabel(status)}` : ""}`;
+    element.append(time, name);
+    element.onclick = () => showDetails(event);
+    element.oncontextmenu = mouseEvent => {
+        mouseEvent.preventDefault();
+        mouseEvent.stopPropagation();
+        showEventContextMenu(mouseEvent, event);
+    };
+    return element;
+}
+
+function closeEventContextMenu() {
+    document.querySelector(".event-context-menu")?.remove();
+}
+
+function showEventContextMenu(mouseEvent, event, dateKey = "", time = "") {
+    closeEventContextMenu();
+    const menu = document.createElement("div");
+    menu.className = "event-context-menu";
+    menu.setAttribute("role", "menu");
+    menu.oncontextmenu = contextEvent => contextEvent.preventDefault();
+    menu.onclick = clickEvent => clickEvent.stopPropagation();
+
+    if (!event) {
+        const newButton = document.createElement("button");
+        newButton.type = "button";
+        newButton.textContent = "New schedule";
+        newButton.setAttribute("role", "menuitem");
+        newButton.onclick = () => {
+            closeEventContextMenu();
+            openScheduleForm();
+            const prefix = activeTab === "interview" ? "interview" : "meeting";
+            document.getElementById(`${prefix}Date`).value = dateKey;
+            document.getElementById(`${prefix}Time`).value = time;
+        };
+        menu.append(newButton);
+    }
+    if (event) {
+        [["", "Not set"], ["success", "Success"], ["failed", "Failed"], ["didnt-attend", "Didn't Attend"]].forEach(([value, label]) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "status-choice";
+            button.textContent = (event.status || "") === value ? `${label} ✓` : label;
+            button.setAttribute("role", "menuitem");
+            button.onclick = async () => {
+                closeEventContextMenu();
+                await updateEventStatus(event, value || null);
+            };
+            menu.append(button);
+        });
+    }
+    document.body.appendChild(menu);
+    positionEventContextMenu(menu, mouseEvent);
+}
+
+function positionEventContextMenu(menu, mouseEvent) {
+    menu.style.left = `${Math.max(8, Math.min(mouseEvent.clientX, window.innerWidth - menu.offsetWidth - 8))}px`;
+    menu.style.top = `${Math.max(8, Math.min(mouseEvent.clientY, window.innerHeight - menu.offsetHeight - 8))}px`;
+}
+
+async function updateEventStatus(event, status) {
+    const collection = activeTab === "interview" ? "interviews" : "meetings";
+    const updated = { ...event, status };
+    delete updated.displayDate;
+    delete updated.displayTime;
+    delete updated.displayEndTime;
+    delete updated.displayTimezone;
+    try {
+        const response = await fetch(`/api/${collection}/${event.id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(updated)
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Unable to update status.");
+        await loadMeetingsFromServer();
+        showStatus("Schedule status updated.", "success");
+    } catch (error) {
+        showStatus(error.message, "error");
+    }
+}
+
+function getEffectiveEndTime(event) {
+    const start = event.displayTime || event.time;
+    const end = event.displayEndTime || event.end_time;
+    if (validTime(end) || !validTime(start)) return end || null;
+    const [hour, minute] = start.split(":").map(Number);
+    const endMinutes = (hour * 60 + minute + 30) % (24 * 60);
+    return `${String(Math.floor(endMinutes / 60)).padStart(2, "0")}:${String(endMinutes % 60).padStart(2, "0")}`;
+}
+
+function renderTimeCalendar(calendar, dayCount) {
+    calendar.className = "calendar time-view";
+    calendar.style.setProperty("--day-count", dayCount);
+    const start = new Date(currentDate); start.setHours(0, 0, 0, 0);
+    if (dayCount === 7) start.setDate(start.getDate() - start.getDay());
+    const dates = Array.from({length: dayCount}, (_, index) => { const date = new Date(start); date.setDate(start.getDate() + index); return date; });
+    const end = new Date(dates[dates.length - 1]);
+    document.getElementById("monthTitle").textContent = dayCount === 1
+        ? dates[0].toLocaleDateString("en-US", {weekday:"long", month:"long", day:"numeric", year:"numeric"})
+        : `${dates[0].toLocaleDateString("en-US", {month:"short", day:"numeric"})} – ${end.toLocaleDateString("en-US", {month:"short", day:"numeric", year:"numeric"})}`;
+    const hasSecondaryTimezone = Boolean(secondaryTimezone && secondaryTimezone !== primaryTimezone);
+    calendar.classList.toggle("has-secondary-timezone", hasSecondaryTimezone);
+    calendar.style.setProperty("--axis-width", hasSecondaryTimezone ? "116px" : "58px");
+    const corner = document.createElement("div"); corner.className = "time-corner";
+    const primaryZoneLabel = document.createElement("span"); primaryZoneLabel.textContent = "JST"; corner.appendChild(primaryZoneLabel);
+    if (hasSecondaryTimezone) {
+        const secondaryZoneLabel = document.createElement("span");
+        secondaryZoneLabel.textContent = getTimezoneAbbreviation(secondaryTimezone, dates[0]);
+        corner.appendChild(secondaryZoneLabel);
+    }
+    calendar.appendChild(corner);
+    dates.forEach(date => {
+        const header = document.createElement("div"); header.className = "time-day-header";
+        if (getDateKey(date) === getCalendarNow().dateKey) header.classList.add("today");
+        if (getDateKey(date) === selectedDateKey) header.classList.add("selected");
+        header.textContent = date.toLocaleDateString("en-US", {weekday:"short"});
+        const number = document.createElement("strong"); number.textContent = date.getDate(); header.appendChild(number); calendar.appendChild(header);
+    });
+    const axis = document.createElement("div"); axis.className = `time-axis${hasSecondaryTimezone ? " with-secondary" : ""}`;
+    for (let hour = 0; hour < 24; hour++) {
+        const label = document.createElement("div"); label.className = "time-label";
+        if (hour > 0) {
+            const primaryLabel = document.createElement("span");
+            primaryLabel.textContent = formatTime(`${String(hour).padStart(2,"0")}:00`).replace(":00", "");
+            label.appendChild(primaryLabel);
+            if (hasSecondaryTimezone) {
+                const secondaryLabel = document.createElement("span");
+                secondaryLabel.textContent = formatTimeInTimezone(dates[0], hour, secondaryTimezone);
+                label.appendChild(secondaryLabel);
+            }
+        }
+        axis.appendChild(label);
+    }
+    calendar.appendChild(axis);
+    const {dateKey: todayKey, minutes: nowMinutes} = getCalendarNow();
+    dates.forEach(date => {
+        const key = getDateKey(date), lane = document.createElement("div"); lane.className = "time-day"; lane.dataset.date = key;
+        lane.oncontextmenu = mouseEvent => {
+            if (mouseEvent.target.closest(".time-event")) return;
+            mouseEvent.preventDefault();
+            const minuteOfDay = Math.max(0, Math.min(1439, Math.round(mouseEvent.offsetY / 15) * 15));
+            const clickedTime = `${String(Math.floor(minuteOfDay / 60)).padStart(2, "0")}:${String(minuteOfDay % 60).padStart(2, "0")}`;
+            showEventContextMenu(mouseEvent, null, key, clickedTime);
+        };
+        const entries = getEventsForDate(key).map(event => {
+            const element = createCalendarEvent(event, true); element.classList.add("time-event");
+            const [hour, minute] = (event.displayTime || event.time).split(":").map(Number);
+            const startMinute = hour * 60 + minute;
+            const [endHour, endMinute] = (getEffectiveEndTime(event) || "").split(":").map(Number);
+            let duration = Number.isFinite(endHour) ? endHour * 60 + endMinute - startMinute : 30;
+            if (duration <= 0) duration = 30;
+            element.style.top = `${startMinute}px`; element.style.height = `${Math.max(24, duration)}px`;
+            return {element, start: startMinute, end: startMinute + duration};
+        });
+        let cluster = [], clusterEnd = -1;
+        const placeCluster = () => {
+            if (!cluster.length) return;
+            const columnEnds = [];
+            cluster.forEach(entry => {
+                let column = columnEnds.findIndex(end => end <= entry.start);
+                if (column === -1) column = columnEnds.length;
+                columnEnds[column] = entry.end;
+                entry.column = column;
+            });
+            const columnCount = columnEnds.length;
+            cluster.forEach(entry => {
+                entry.element.style.right = "auto";
+                entry.element.style.left = `calc(${entry.column * 100 / columnCount}% + 4px)`;
+                entry.element.style.width = `calc(${100 / columnCount}% - 8px)`;
+                lane.appendChild(entry.element);
+            });
+            cluster = [];
+            clusterEnd = -1;
+        };
+        entries.forEach(entry => {
+            if (cluster.length && entry.start >= clusterEnd) placeCluster();
+            cluster.push(entry);
+            clusterEnd = Math.max(clusterEnd, entry.end);
+        });
+        placeCluster();
+        if (key === todayKey) {
+            const line = document.createElement("div"); line.className = "live-time-line"; line.style.top = `${nowMinutes}px`;
+            const clock = `${String(Math.floor(nowMinutes / 60)).padStart(2,"0")}:${String(nowMinutes % 60).padStart(2,"0")}`;
+            line.setAttribute("aria-label", `Current time ${formatTime(clock)}`); lane.appendChild(line);
+        }
+        calendar.appendChild(lane);
+    });
+    const visibleStart = dates.some(date => getDateKey(date) === todayKey) ? Math.max(0, nowMinutes - 120) : 8 * 60;
+    calendar.scrollTop = visibleStart;
+}
+
+setInterval(() => {
+    const {minutes} = getCalendarNow();
+    document.querySelectorAll(".live-time-line").forEach(line => {
+        line.style.top = `${minutes}px`;
+    });
+}, 15000);
+
+function navigateCalendar(amount) {
+    if (calendarView === "month") currentDate.setMonth(currentDate.getMonth() + amount);
+    else currentDate.setDate(currentDate.getDate() + amount * (calendarView === "week" ? 7 : 1));
+    selectedDateKey = getDateKey(currentDate);
     miniCalendarDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
     renderCalendar();
 }
 
-function goToday() {
-    currentDate = new Date();
-    currentDate.setDate(1);
+function setCalendarView(view) {
+    calendarView = view;
     miniCalendarDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
     renderCalendar();
 }
@@ -1221,8 +1619,8 @@ function showDetails(event) {
     addText("Email", event.email);
     addText("Country", event.country);
     addText("Date", event.date);
-    addText("Time", formatTimeRange(event.time, event.end_time));
-    addText("Timezone", event.timezone);
+    addText("Time", formatTimeRange(event.time, getEffectiveEndTime({time: event.time, end_time: event.end_time})));
+    addText("Timezone", event.timezone || event.displayTimezone || "JST");
     addText("Phone", event.phone);
     addText("Meeting Password", event.meeting_password);
     addText("Recruiting Chat / Title", event.title);
@@ -1285,6 +1683,293 @@ function renderSummary() {
     `;
 }
 
+function showStatistics(category = activeTab) {
+    statisticsCategory = category === "developer" ? "developer" : "interview";
+    const statisticsContacts = statisticsCategory === "interview" ? jobInterviews : developerMeetings;
+    document.getElementById("statisticsCategorySelect").value = statisticsCategory;
+    const statisticsEvents = statisticsContacts.filter(person =>
+        validDate(person.displayDate || person.date) && validTime(person.displayTime || person.time)
+    );
+    statisticsDailyEvents = statisticsEvents;
+    hideStatisticsUsers();
+    const scheduled = statisticsEvents.length;
+    const statusCounts = {success: 0, failed: 0, "didnt-attend": 0, "not-set": 0};
+    statisticsEvents.forEach(person => {
+        const status = getScheduleStatus(person);
+        statusCounts[status || "not-set"]++;
+    });
+
+    document.getElementById("statisticsTitle").textContent =
+        `${statisticsCategory === "interview" ? "Job Interview" : "Developer Meeting"} Statistics`;
+    const summary = document.getElementById("statisticsSummary");
+    summary.replaceChildren();
+    [["Total contacts", statisticsContacts.length], ["Scheduled", scheduled], ["Unscheduled", statisticsContacts.length - scheduled]].forEach(([label, value]) => {
+        const card = document.createElement("div"); card.className = "statistics-card";
+        const caption = document.createElement("span"); caption.textContent = label;
+        const number = document.createElement("strong"); number.textContent = value;
+        card.append(caption, number); summary.appendChild(card);
+    });
+
+    const chart = document.getElementById("statisticsChart");
+    chart.replaceChildren();
+    const categories = [
+        ["success", "Success", "success"],
+        ["failed", "Failed", "failed"],
+        ["didnt-attend", "Didn't Attend", "didnt-attend"],
+        ["not-set", "Not set", "not-set"],
+        ["unscheduled", "Unscheduled", "unscheduled"]
+    ];
+    categories.forEach(([key, label, color]) => {
+        const countValue = key === "unscheduled" ? statisticsContacts.length - scheduled : statusCounts[key];
+        const row = document.createElement("div"); row.className = "statistics-row";
+        const name = document.createElement("span"); name.textContent = label;
+        const track = document.createElement("div"); track.className = "statistics-track";
+        const bar = document.createElement("div"); bar.className = `statistics-bar ${color}`;
+        const denominator = key === "unscheduled" ? statisticsContacts.length : scheduled;
+        bar.style.width = `${denominator ? countValue / denominator * 100 : 0}%`;
+        track.appendChild(bar);
+        const count = document.createElement("span"); count.className = "statistics-count"; count.textContent = countValue;
+        row.append(name, track, count);
+        const people = key === "unscheduled"
+            ? statisticsContacts.filter(person => !validDate(person.displayDate || person.date) || !validTime(person.displayTime || person.time))
+            : statisticsEvents.filter(person => (getScheduleStatus(person) || "not-set") === key);
+        setStatisticsBarAction(row, `${label} contacts`, people);
+        chart.appendChild(row);
+    });
+
+    renderStatisticsTimeGraphs(statisticsEvents);
+
+    document.body.style.overflow = "hidden";
+    document.getElementById("statisticsModal").style.display = "flex";
+}
+
+function renderStatisticsTimeGraphs(events, requestedPeriod = null) {
+    const countsByMonth = new Map();
+    events.forEach(item => {
+        const month = (item.displayDate || item.date).slice(0, 7);
+        countsByMonth.set(month, (countsByMonth.get(month) || 0) + 1);
+    });
+
+    const currentMonth = getCalendarNow().dateKey.slice(0, 7);
+    const selectedPeriod = /^\d{4}-(0[1-9]|1[0-2])$/.test(requestedPeriod || "") ? requestedPeriod : currentMonth;
+    const selectedYear = selectedPeriod.slice(0, 4);
+    updateStatisticsPeriodPicker(selectedPeriod);
+    const months = Array.from({length: 12}, (_, index) => `${selectedYear}-${String(index + 1).padStart(2, "0")}`);
+    const monthChart = document.getElementById("statisticsMonthlyChart");
+    monthChart.replaceChildren();
+    const yearStart = new Date(Number(selectedYear), 0, 1);
+    const gridStart = new Date(Number(selectedYear), 0, 1 - yearStart.getDay());
+    const yearEnd = new Date(Number(selectedYear), 11, 31);
+    const weekCount = Math.ceil((yearEnd - gridStart + 86400000) / (7 * 86400000));
+    monthChart.style.gridTemplateColumns = `30px repeat(${weekCount}, minmax(8px, 1fr))`;
+    ["Mon", "Wed", "Fri"].forEach((label, index) => {
+        const weekday = document.createElement("span");
+        weekday.className = "contribution-weekday";
+        weekday.textContent = label;
+        weekday.style.gridRow = String([3, 5, 7][index]);
+        monthChart.appendChild(weekday);
+    });
+    months.forEach((month, index) => {
+        const [year, monthNumber] = month.split("-").map(Number);
+        const first = new Date(year, monthNumber - 1, 1);
+        const weekIndex = Math.floor((first - gridStart) / (7 * 86400000));
+        const next = new Date(year, monthNumber, 1);
+        const nextWeekIndex = Math.floor((next - gridStart) / (7 * 86400000));
+        const label = document.createElement("span");
+        label.className = "contribution-month";
+        label.textContent = first.toLocaleDateString("en-US", {month:"short"});
+        label.style.gridColumn = `${weekIndex + 2} / span ${Math.max(1, nextWeekIndex - weekIndex)}`;
+        monthChart.appendChild(label);
+    });
+    const countsByDay = new Map();
+    events.forEach(item => {
+        const date = item.displayDate || item.date;
+        if (date?.startsWith(`${selectedYear}-`)) countsByDay.set(date, (countsByDay.get(date) || 0) + 1);
+    });
+    const maxPerDay = Math.max(...countsByDay.values(), 1);
+    for (let week = 0; week < weekCount; week++) {
+        for (let weekday = 0; weekday < 7; weekday++) {
+            const date = new Date(gridStart);
+            date.setDate(gridStart.getDate() + week * 7 + weekday);
+            const dateKey = getDateKey(date);
+            const count = countsByDay.get(dateKey) || 0;
+            const cell = document.createElement("button");
+            cell.type = "button";
+            cell.className = "contribution-cell";
+            if (date.getFullYear() !== Number(selectedYear)) cell.classList.add("outside-year");
+            else if (count) cell.classList.add(`level-${Math.min(4, Math.ceil(count / maxPerDay * 4))}`);
+            cell.title = `${dateKey}: ${count} schedule${count === 1 ? "" : "s"}`;
+            cell.setAttribute("aria-label", cell.title);
+            cell.style.gridColumn = String(week + 2);
+            cell.style.gridRow = String(weekday + 2);
+            setStatisticsBarAction(cell, `${dateKey} contacts`, events.filter(item => (item.displayDate || item.date) === dateKey));
+            monthChart.appendChild(cell);
+        }
+    }
+
+    const monthlyChart = document.getElementById("statisticsMonthlyActivityChart");
+    monthlyChart.replaceChildren();
+    const maxMonthCount = Math.max(...months.map(month => countsByMonth.get(month) || 0), 1);
+    months.forEach(month => {
+        const [year, monthNumber] = month.split("-").map(Number);
+        const monthDate = new Date(year, monthNumber - 1, 1);
+        const countValue = countsByMonth.get(month) || 0;
+        const column = document.createElement("div"); column.className = "statistics-day-column";
+        column.title = `${monthDate.toLocaleDateString("en-US", {month:"long", year:"numeric"})}: ${countValue} schedule${countValue === 1 ? "" : "s"}`;
+        const countLabel = document.createElement("span"); countLabel.className = "statistics-day-count"; countLabel.textContent = countValue || "";
+        const track = document.createElement("div"); track.className = "statistics-day-track";
+        const bar = document.createElement("div"); bar.className = "statistics-day-bar";
+        bar.style.height = `${countValue ? Math.max(4, countValue / maxMonthCount * 100) : 0}%`;
+        track.appendChild(bar);
+        const label = document.createElement("span"); label.textContent = monthDate.toLocaleDateString("en-US", {month:"short"});
+        column.append(countLabel, track, label);
+        setStatisticsBarAction(column, `${monthDate.toLocaleDateString("en-US", {month:"long", year:"numeric"})} contacts`, events.filter(item => (item.displayDate || item.date).startsWith(`${month}-`)));
+        monthlyChart.appendChild(column);
+    });
+
+    renderStatisticsDailyGraph(selectedPeriod, events);
+}
+
+function updateStatisticsPeriodPicker(selectedPeriod) {
+    const [year, month] = selectedPeriod.split("-").map(Number);
+    statisticsPickerYear = year;
+    const trigger = document.getElementById("statisticsPeriodButton");
+    trigger.textContent = new Date(year, month - 1, 1).toLocaleDateString("en-US", {month:"long", year:"numeric"});
+    const yearLabel = document.getElementById("statisticsPickerYear");
+    yearLabel.textContent = year;
+    const monthOptions = document.getElementById("statisticsMonthOptions");
+    monthOptions.replaceChildren();
+    for (let monthIndex = 0; monthIndex < 12; monthIndex++) {
+        const option = document.createElement("button");
+        option.type = "button";
+        option.textContent = new Date(year, monthIndex, 1).toLocaleDateString("en-US", {month:"short"});
+        option.setAttribute("aria-label", new Date(year, monthIndex, 1).toLocaleDateString("en-US", {month:"long", year:"numeric"}));
+        if (monthIndex === month - 1) option.classList.add("selected");
+        option.onclick = () => chooseStatisticsPeriod(year, monthIndex + 1);
+        monthOptions.appendChild(option);
+    }
+}
+
+function toggleStatisticsPeriodPicker() {
+    const menu = document.getElementById("statisticsMonthMenu");
+    const trigger = document.getElementById("statisticsPeriodButton");
+    const isOpening = menu.hidden;
+    menu.hidden = !isOpening;
+    trigger.setAttribute("aria-expanded", String(isOpening));
+}
+
+function shiftStatisticsPickerYear(amount) {
+    statisticsPickerYear += amount;
+    document.getElementById("statisticsPickerYear").textContent = statisticsPickerYear;
+    const monthOptions = document.getElementById("statisticsMonthOptions");
+    [...monthOptions.children].forEach((option, index) => {
+        const monthDate = new Date(statisticsPickerYear, index, 1);
+        option.setAttribute("aria-label", monthDate.toLocaleDateString("en-US", {month:"long", year:"numeric"}));
+        option.onclick = () => chooseStatisticsPeriod(statisticsPickerYear, index + 1);
+        option.classList.remove("selected");
+    });
+}
+
+function chooseStatisticsPeriod(year, month) {
+    const selectedPeriod = `${year}-${String(month).padStart(2, "0")}`;
+    const menu = document.getElementById("statisticsMonthMenu");
+    menu.hidden = true;
+    document.getElementById("statisticsPeriodButton").setAttribute("aria-expanded", "false");
+    renderStatisticsTimeGraphs(statisticsDailyEvents, selectedPeriod);
+}
+
+function renderStatisticsDailyGraph(month, sourceEvents = null) {
+    const events = sourceEvents || statisticsDailyEvents;
+    const chart = document.getElementById("statisticsDailyChart");
+    if (!chart) return;
+    chart.replaceChildren();
+    if (!month) return;
+
+    const counts = new Map();
+    events.forEach(item => {
+        const date = item.displayDate || item.date;
+        if (date?.startsWith(`${month}-`)) counts.set(date, (counts.get(date) || 0) + 1);
+    });
+    const [year, monthNumber] = month.split("-").map(Number);
+    const days = new Date(year, monthNumber, 0).getDate();
+    const maxCount = Math.max(...counts.values(), 1);
+    for (let day = 1; day <= days; day++) {
+        const date = `${month}-${String(day).padStart(2, "0")}`;
+        const count = counts.get(date) || 0;
+        const column = document.createElement("div"); column.className = "statistics-day-column";
+        column.title = `${date}: ${count} schedule${count === 1 ? "" : "s"}`;
+        const countLabel = document.createElement("span"); countLabel.className = "statistics-day-count"; countLabel.textContent = count || "";
+        const track = document.createElement("div"); track.className = "statistics-day-track";
+        const bar = document.createElement("div"); bar.className = "statistics-day-bar";
+        bar.style.height = `${count ? Math.max(4, count / maxCount * 100) : 0}%`;
+        track.appendChild(bar);
+        const dayLabel = document.createElement("span"); dayLabel.textContent = day;
+        column.append(countLabel, track, dayLabel);
+        setStatisticsBarAction(column, `${date} contacts`, events.filter(item => (item.displayDate || item.date) === date));
+        chart.appendChild(column);
+    }
+}
+
+function setStatisticsBarAction(element, title, people) {
+    element.setAttribute("role", "button");
+    element.tabIndex = 0;
+    element.setAttribute("aria-label", `${title}: ${people.length}`);
+    element.onclick = () => showStatisticsUsers(title, people);
+    element.onkeydown = event => {
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            showStatisticsUsers(title, people);
+        }
+    };
+}
+
+function showStatisticsUsers(title, people) {
+    document.getElementById("statisticsPeopleTitle").textContent = `${title} (${people.length})`;
+    const list = document.getElementById("statisticsPeopleList");
+    list.replaceChildren();
+    if (!people.length) {
+        const empty = document.createElement("p"); empty.textContent = "No contacts in this group."; list.appendChild(empty);
+    } else {
+        people.forEach(person => {
+            const row = document.createElement("div"); row.className = "statistics-person";
+            row.setAttribute("role", "button"); row.tabIndex = 0;
+            const name = document.createElement("span"); name.className = "statistics-person-name"; name.textContent = person.name || "Unnamed contact";
+            const details = [person.email].filter(Boolean);
+            const meta = document.createElement("span"); meta.className = "statistics-person-meta"; meta.textContent = details.join(" · ");
+            row.append(name, meta);
+            row.onclick = () => showStatisticsContactDetails(person);
+            row.onkeydown = event => {
+                if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    showStatisticsContactDetails(person);
+                }
+            };
+            list.appendChild(row);
+        });
+    }
+    document.getElementById("statisticsPeopleModal").style.display = "flex";
+}
+
+function hideStatisticsUsers() {
+    document.getElementById("statisticsPeopleModal").style.display = "none";
+}
+
+function showStatisticsContactDetails(person) {
+    if (activeTab !== statisticsCategory) switchTab(statisticsCategory);
+    showDetails(person);
+}
+
+function closeStatisticsUsers(event) {
+    if (event.target.id === "statisticsPeopleModal") hideStatisticsUsers();
+}
+
+function closeStatisticsModal(event, forceClose = false) {
+    if (forceClose || event.target.id === "statisticsModal") {
+        document.getElementById("statisticsModal").style.display = "none";
+        document.body.style.overflow = "";
+    }
+}
+
 function showStatus(message, type) {
     const status = document.getElementById("status");
     if (!status) return;
@@ -1293,9 +1978,10 @@ function showStatus(message, type) {
     status.textContent = message;
 }
 
-function exportJSON() {
+function exportJSON(category = activeTab) {
+    const exportContacts = category === "interview" ? jobInterviews : developerMeetings;
     const blob = new Blob(
-        [JSON.stringify(contacts, null, 2)],
+        [JSON.stringify(exportContacts, null, 2)],
         { type: "application/json" }
     );
 
@@ -1303,7 +1989,7 @@ function exportJSON() {
 
     const link = document.createElement("a");
     link.href = url;
-    link.download = activeTab === "interview" ? "interview.json" : "meetings.json";
+    link.download = category === "interview" ? "interview.json" : "meetings.json";
 
     link.click();
 
@@ -1326,7 +2012,7 @@ async function openScheduleForm(meeting = null) {
         document.getElementById("interviewDate").value = meeting?.date ?? "";
         document.getElementById("interviewTime").value = meeting?.time ?? "";
         document.getElementById("interviewEndTime").value = meeting?.end_time ?? "";
-        document.getElementById("interviewTimezone").value = meeting?._sourceTimezone || meeting?.timezone || "";
+        document.getElementById("interviewTimezone").value = meeting?._sourceTimezone || meeting?.timezone || "Asia/Tokyo";
         document.getElementById("interviewPhone").value = meeting?.phone ?? "";
         document.getElementById("interviewJobDescription").value = meeting?.job_description ?? "";
         document.getElementById("interviewResume").value = meeting?.resume ?? "";
@@ -1344,7 +2030,7 @@ async function openScheduleForm(meeting = null) {
         document.getElementById("meetingDate").value = meeting?.date ?? "";
         document.getElementById("meetingTime").value = meeting?.time ?? "";
         document.getElementById("meetingEndTime").value = meeting?.end_time ?? "";
-        document.getElementById("meetingTimezone").value = meeting?._sourceTimezone || meeting?.timezone || "";
+        document.getElementById("meetingTimezone").value = meeting?._sourceTimezone || meeting?.timezone || "Asia/Tokyo";
         document.getElementById("meetingPhone").value = meeting?.phone ?? "";
         document.getElementById("meetingLinkedin").value = meeting?.linkedin ?? "";
         document.getElementById("meetingGithub").value = meeting?.github ?? "";
@@ -1379,7 +2065,7 @@ async function saveInterview() {
         date: document.getElementById("interviewDate").value || null,
         time: document.getElementById("interviewTime").value || null,
         end_time: document.getElementById("interviewEndTime").value || null,
-        timezone: document.getElementById("interviewTimezone").value || null,
+        timezone: document.getElementById("interviewTimezone").value || "Asia/Tokyo",
         phone: document.getElementById("interviewPhone").value.trim() || null,
         job_description: document.getElementById("interviewJobDescription").value.trim() || null,
         resume: document.getElementById("interviewResume").value.trim() || null,
@@ -1400,7 +2086,7 @@ async function saveDeveloperMeeting() {
         date: document.getElementById("meetingDate").value || null,
         time: document.getElementById("meetingTime").value || null,
         end_time: document.getElementById("meetingEndTime").value || null,
-        timezone: document.getElementById("meetingTimezone").value || null,
+        timezone: document.getElementById("meetingTimezone").value || "Asia/Tokyo",
         phone: document.getElementById("meetingPhone").value.trim() || null,
         linkedin: document.getElementById("meetingLinkedin").value.trim() || null,
         github: document.getElementById("meetingGithub").value.trim() || null,
@@ -1414,6 +2100,16 @@ async function saveDeveloperMeeting() {
 
 function prepareScheduleForJST(item) {
     return { ...item };
+}
+
+function getScheduleGitSyncWarning(gitSync) {
+    if (gitSync?.ok === false) {
+        return `Saved, but Git push failed: ${gitSync.message || "check the server log for details."}`;
+    }
+    if (gitSync?.ok !== true) {
+        return "Saved, but the server did not confirm a Git push. Restart the local server or redeploy the app to enable Git sync.";
+    }
+    return null;
 }
 
 async function saveScheduleItem(collection, id, item) {
@@ -1440,7 +2136,13 @@ async function saveScheduleItem(collection, id, item) {
         closeScheduleForm();
         hideDetails();
         await loadMeetingsFromServer();
-        showStatus(id ? "Schedule updated." : "Schedule created.", "success");
+        const actionMessage = id ? "Schedule updated." : "Schedule created.";
+        const gitSyncWarning = getScheduleGitSyncWarning(result.gitSync);
+        if (gitSyncWarning) {
+            showStatus(`${actionMessage} ${gitSyncWarning}`, "warning");
+        } else {
+            showStatus(`${actionMessage} Pushed to GitHub.`, "success");
+        }
     } catch (error) {
         showStatus(error.message, "error");
     }
@@ -1457,7 +2159,12 @@ async function deleteSchedule(id) {
 
         hideDetails();
         await loadMeetingsFromServer();
-        showStatus("Schedule deleted.", "success");
+        const gitSyncWarning = getScheduleGitSyncWarning(result.gitSync);
+        if (gitSyncWarning) {
+            showStatus(`Schedule deleted. ${gitSyncWarning}`, "warning");
+        } else {
+            showStatus("Schedule deleted and pushed to GitHub.", "success");
+        }
     } catch (error) {
         showStatus(error.message, "error");
     }
@@ -1473,6 +2180,7 @@ function getStatusLabel(status) {
 }
 
 // Render immediately from the built-in data, then refresh from meetings.json.
+setupAdditionalTimezone();
 renderCalendar();
 renderUserList();
 renderMiniCalendar();
@@ -1481,8 +2189,30 @@ checkStorageStatus();
 
 document.addEventListener("keydown", event => {
     if (event.key === "Escape") {
+        const periodMenu = document.getElementById("statisticsMonthMenu");
+        if (periodMenu && !periodMenu.hidden) {
+            periodMenu.hidden = true;
+            document.getElementById("statisticsPeriodButton").setAttribute("aria-expanded", "false");
+            return;
+        }
+        if (document.getElementById("statisticsPeopleModal").style.display === "flex") {
+            hideStatisticsUsers();
+            return;
+        }
+        closeEventContextMenu();
         closeScheduleForm();
         hideDetails();
+        closeStatisticsModal(event, true);
+    }
+});
+
+document.addEventListener("click", closeEventContextMenu);
+document.addEventListener("click", event => {
+    if (event.target.closest(".statistics-period-picker")) return;
+    const periodMenu = document.getElementById("statisticsMonthMenu");
+    if (periodMenu && !periodMenu.hidden) {
+        periodMenu.hidden = true;
+        document.getElementById("statisticsPeriodButton").setAttribute("aria-expanded", "false");
     }
 });
 
@@ -1499,13 +2229,11 @@ function isDateBooked(dateKey) {
     return getScheduledEvents().some(event => (event.displayDate || event.date) === dateKey);
 }
 
-function selectFreeDate(dateKey) {
+function selectCalendarDate(dateKey) {
     currentDate = new Date(dateKey + "T00:00:00");
-    currentDate.setDate(1);
+    selectedDateKey = dateKey;
+    miniCalendarDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
     renderCalendar();
-
-    openScheduleForm();
-    document.getElementById("scheduleDate").value = dateKey;
 }
 
 function renderMiniCalendar() {
@@ -1529,7 +2257,7 @@ function renderMiniCalendar() {
 
     const firstDay = new Date(year, month, 1);
     const gridStart = new Date(year, month, 1 - firstDay.getDay());
-    const today = new Date();
+    const todayKey = getCalendarNow().dateKey;
 
     for (let i = 0; i < 42; i++) {
         const date = new Date(gridStart);
@@ -1544,15 +2272,10 @@ function renderMiniCalendar() {
         button.textContent = date.getDate();
 
         if (date.getMonth() !== month) button.classList.add("other-month");
-        if (getDateKey(today) === dateKey) button.classList.add("today");
-
-        if (booked) {
-            button.disabled = true;
-            button.title = "This date already has meetings";
-        } else {
-            button.title = `Select free date ${dateKey}`;
-            button.onclick = () => selectFreeDate(dateKey);
-        }
+        if (todayKey === dateKey) button.classList.add("today");
+        if (dateKey === selectedDateKey) button.classList.add("selected");
+        button.title = `Go to ${dateKey}`;
+        button.onclick = () => selectCalendarDate(dateKey);
 
         calendar.appendChild(button);
     }
@@ -1689,7 +2412,13 @@ function convertScheduleToJST(dateString, timeString, endTime, timezone) {
 function normalizeScheduleForJST(schedule) {
     return schedule.map(item => {
         if (!item.date || !item.time || !item.timezone) {
-            return { ...item, displayDate: item.date, displayTime: item.time, displayEndTime: item.end_time };
+            return {
+                ...item,
+                displayDate: item.date,
+                displayTime: item.time,
+                displayEndTime: item.end_time,
+                displayTimezone: "JST"
+            };
         }
 
         const converted = convertScheduleToJST(item.date, item.time, item.end_time, item.timezone);
