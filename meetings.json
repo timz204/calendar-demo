@@ -607,5 +607,21 @@
     "meeting_link": null,
     "meeting_password": null,
     "status": null
+  },
+  {
+    "id": 41,
+    "name": "Julio Cesar Avellaneda",
+    "email": "julito_gtu@hotmail.com",
+    "country": "Colombia",
+    "date": "2026-12-02",
+    "time": "23:00",
+    "end_time": null,
+    "timezone": "Asia/Tokyo",
+    "phone": null,
+    "linkedin": null,
+    "github": "https://github.com/julitogtu",
+    "meeting_link": "https://us05web.zoom.us/j/86374956558?pwd=RaFAm6w9fPxKad2U7gATUpmSjHre85.1",
+    "meeting_password": "0nxb5b",
+    "status": null
   }
 ]
