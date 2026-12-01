@@ -478,7 +478,7 @@
     "github": "https://github.com/sharifisoroush",
     "meeting_link": "https://us05web.zoom.us/j/86136985541?pwd=djL8DJz4YePlpnHN2jpUhZGz3kjbf3.1",
     "meeting_password": "EQtbN8",
-    "status": "didnt-attend"
+    "status": "success"
   },
   {
     "id": 33,
@@ -572,6 +572,38 @@
     "phone": null,
     "linkedin": null,
     "github": "https://github.com/julitogtu",
+    "meeting_link": null,
+    "meeting_password": null,
+    "status": null
+  },
+  {
+    "id": 39,
+    "name": "Blessing Ogoh-Orch",
+    "email": "blessedogoh@gmail.com",
+    "country": "Glasgow, UK",
+    "date": null,
+    "time": null,
+    "end_time": null,
+    "timezone": "Asia/Tokyo",
+    "phone": null,
+    "linkedin": null,
+    "github": "https://github.com/Blessed-24",
+    "meeting_link": null,
+    "meeting_password": null,
+    "status": null
+  },
+  {
+    "id": 40,
+    "name": "Soroush Sharifi",
+    "email": null,
+    "country": null,
+    "date": "2026-12-01",
+    "time": "10:30",
+    "end_time": null,
+    "timezone": "America/New_York",
+    "phone": null,
+    "linkedin": null,
+    "github": null,
     "meeting_link": null,
     "meeting_password": null,
     "status": null
