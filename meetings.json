@@ -623,5 +623,21 @@
     "meeting_link": "https://us05web.zoom.us/j/86374956558?pwd=RaFAm6w9fPxKad2U7gATUpmSjHre85.1",
     "meeting_password": "0nxb5b",
     "status": null
+  },
+  {
+    "id": 42,
+    "name": "YAKAM YAKAM",
+    "email": "brice.yakam@yahoo.com",
+    "country": "Ottawa-Canada",
+    "date": "2026-12-04",
+    "time": "03:30",
+    "end_time": null,
+    "timezone": "Asia/Tokyo",
+    "phone": null,
+    "linkedin": null,
+    "github": "https://github.com/Brice92-Analyste",
+    "meeting_link": "https://us05web.zoom.us/j/83898937390?pwd=aX3KTpA7sFaB0mvCl2XsxrmarWsmup.1",
+    "meeting_password": null,
+    "status": null
   }
 ]
