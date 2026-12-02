@@ -593,22 +593,6 @@
     "status": null
   },
   {
-    "id": 40,
-    "name": "Soroush Sharifi",
-    "email": null,
-    "country": null,
-    "date": "2026-12-01",
-    "time": "10:30",
-    "end_time": null,
-    "timezone": "America/New_York",
-    "phone": null,
-    "linkedin": "https://www.linkedin.com/in/soroush-sharifi",
-    "github": null,
-    "meeting_link": null,
-    "meeting_password": null,
-    "status": null
-  },
-  {
     "id": 41,
     "name": "Julio Cesar Avellaneda",
     "email": "julito_gtu@hotmail.com",
