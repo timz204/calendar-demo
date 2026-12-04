@@ -623,5 +623,21 @@
     "meeting_link": "https://us05web.zoom.us/j/83898937390?pwd=aX3KTpA7sFaB0mvCl2XsxrmarWsmup.1",
     "meeting_password": null,
     "status": null
+  },
+  {
+    "id": 43,
+    "name": "Julio Avellaneda",
+    "email": "julito_gtu@hotmail.com",
+    "country": "Colombia",
+    "date": "2026-12-07",
+    "time": "23:00",
+    "end_time": null,
+    "timezone": "Asia/Tokyo",
+    "phone": null,
+    "linkedin": null,
+    "github": null,
+    "meeting_link": "https://us05web.zoom.us/j/84067001382?pwd=0QuJkuJtlTcWc4CfWAMhfuDvfJvAeI.1",
+    "meeting_password": null,
+    "status": null
   }
 ]
