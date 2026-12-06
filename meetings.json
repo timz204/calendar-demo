@@ -655,5 +655,21 @@
     "meeting_link": null,
     "meeting_password": null,
     "status": null
+  },
+  {
+    "id": 45,
+    "name": "Mansimrat Walia",
+    "email": "mwalia@arizona.edu",
+    "country": "Vancouver, Canada",
+    "date": "2026-12-16",
+    "time": "05:00",
+    "end_time": null,
+    "timezone": "Asia/Tokyo",
+    "phone": null,
+    "linkedin": null,
+    "github": "https://github.com/mwalia-bit",
+    "meeting_link": "https://us05web.zoom.us/j/85930861899?pwd=zNtBNmpKyIPJzYoE2c3TtHGCTynQoa.1",
+    "meeting_password": "h3u6e6",
+    "status": null
   }
 ]
