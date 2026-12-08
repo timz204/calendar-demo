@@ -671,5 +671,21 @@
     "meeting_link": "https://us05web.zoom.us/j/85930861899?pwd=zNtBNmpKyIPJzYoE2c3TtHGCTynQoa.1",
     "meeting_password": "h3u6e6",
     "status": null
+  },
+  {
+    "id": 46,
+    "name": "Lucas Scolari",
+    "email": "hola@lucascolari.com",
+    "country": "Chaco, Argentina",
+    "date": "2026-12-09",
+    "time": "02:00",
+    "end_time": null,
+    "timezone": "Asia/Tokyo",
+    "phone": null,
+    "linkedin": null,
+    "github": "https://github.com/lucascolari",
+    "meeting_link": "https://us05web.zoom.us/j/89411425740?pwd=dYcZxES5TpjKaWXMXSLmFbSNYCkgy2.1",
+    "meeting_password": "cXKU9m",
+    "status": null
   }
 ]
